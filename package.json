@@ -1,0 +1,23 @@
+{
+  "name": "moke-studio",
+  "productName": "墨刻 Studio",
+  "version": "1.4.12",
+  "private": true,
+  "description": "奎享雕刻现代复刻版 — GRBL 书写机控制与排版软件",
+  "main": "main.js",
+  "author": "Local build",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "pack": "node scripts/package.mjs"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0",
+    "playwright-core": "^1.66.0"
+  }
+}

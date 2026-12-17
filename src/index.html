@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'none'">
+  <title>墨刻 Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.42 1.42"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.8 1c0 2-3 2.2-3 4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="12" rx="1.5"/><path d="M16 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.7 4L21 15"/><path d="M21 20v-5h-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14"/><path d="M15 5v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15"/><path d="m18 13-6 6-6-6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.1 6.3a8 8 0 1 0 9.8 0"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M5.4 15a8 8 0 1 0 .7-7.4L4 10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h8"/><path d="M16 18h4"/><circle cx="14" cy="18" r="2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5"/><path d="M12 17h7"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 14h10l1-14"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 4 6 6-9.5 9.5a2 2 0 0 1-2.8 0L4 15.8a2 2 0 0 1 0-2.8z"/><path d="m12 6 6 6"/><path d="M4 20l1.5-4.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/><path d="M4 15h16"/><path d="M9 4v16"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-eyeslash" viewBox="0 0 24 24"><path d="M3 3 21 21"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c5 0 9 4 10 7a16 16 0 0 1-2.2 3.4"/><path d="M6.2 6.2C4.4 7.6 3.2 9.4 2 12c1 3 5 7 10 7a10 10 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14 21l-4-7-7-4z"/></symbol>
+  </svg>
+
+  <div id="app">
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-drag" id="titleDrag">
+        <div class="brand">
+          <div class="brand-mark">墨</div>
+          <div class="brand-copy">
+            <div class="brand-name">墨刻 Studio</div>
+            <div class="brand-sub">奎享雕刻 · 现代复刻版</div>
+          </div>
+        </div>
+        <div class="project-chip no-drag">
+          <svg class="icon"><use href="#i-save"></use></svg>
+          <input id="projectNameInput" class="project-name" value="未命名文稿" maxlength="80" spellcheck="false" aria-label="项目名称">
+        </div>
+      </div>
+      <div class="titlebar-actions no-drag">
+        <button id="btnNewProject" class="tb-btn" title="新建项目">
+          <svg class="icon"><use href="#i-new"></use></svg><span>新建</span>
+        </button>
+        <button id="btnOpenProject" class="tb-btn" title="打开项目 (Ctrl+O)">
+          <svg class="icon"><use href="#i-open"></use></svg><span>打开</span>
+        </button>
+        <button id="btnSaveProject" class="tb-btn" title="保存项目 (Ctrl+S)">
+          <svg class="icon"><use href="#i-save"></use></svg><span>保存</span>
+        </button>
+        <div class="export-wrap">
+          <button id="btnExport" class="tb-btn primary" title="导出 G-code">
+            <svg class="icon"><use href="#i-export"></use></svg><span>导出</span><svg class="icon chevron"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <div id="exportMenu" class="popover hidden">
+            <button id="btnExportCurrent" class="menu-item">
+              <svg class="icon"><use href="#i-export"></use></svg><span>导出当前页</span>
+            </button>
+            <button id="btnExportAll" class="menu-item">
+              <svg class="icon"><use href="#i-grid"></use></svg><span>导出全部页面</span>
+            </button>
+          </div>
+        </div>
+        <button id="btnTheme" class="icon-button" title="切换明暗主题">
+          <svg class="icon" id="iconSun"><use href="#i-sun"></use></svg>
+          <svg class="icon hidden" id="iconMoon"><use href="#i-moon"></use></svg>
+        </button>
+        <button id="btnHelp" class="icon-button" title="帮助与快捷键">
+          <svg class="icon"><use href="#i-help"></use></svg>
+        </button>
+        <div class="window-controls">
+          <button id="winMin" class="window-btn" title="最小化" aria-label="最小化"><svg class="icon"><use href="#i-min"></use></svg></button>
+          <button id="winMax" class="window-btn" title="最大化 / 还原" aria-label="最大化或还原"><svg class="icon" id="winMaxIcon"><use href="#i-max"></use></svg></button>
+          <button id="winClose" class="window-btn danger" title="关闭" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel">
+        <div class="panel-tabs" role="tablist">
+          <button id="tabContent" class="panel-tab active" role="tab" aria-selected="true" data-panel="content">内容</button>
+          <button id="tabLayout" class="panel-tab" role="tab" aria-selected="false" data-panel="layout">版式</button>
+        </div>
+        <div class="left-scroll">
+          <section id="paneContent" class="tab-pane content-pane">
+            <div class="pane-head">
+              <div>
+                <h2>文稿内容</h2>
+                <p>输入要书写的内容，支持多段落与自动分页。</p>
+              </div>
+              <span id="charCount" class="count-badge">0 字</span>
+            </div>
+            <textarea id="textInput" class="text-input" spellcheck="false" placeholder="在这里输入文字，例如：&#10;这学期我按照课程安排，认真学习每一门课程。" aria-label="文稿内容"></textarea>
+            <div class="content-actions">
+              <button id="btnImportText" class="btn soft small"><svg class="icon"><use href="#i-upload"></use></svg><span>导入文本/Word</span></button>
+              <button id="btnClearText" class="btn soft small"><svg class="icon"><use href="#i-trash"></use></svg><span>清空</span></button>
+              <button id="btnParagraphFormat" class="btn soft small" title="逐段设置首行缩进、整段左缩进和对齐"><span>逐段缩进…</span></button>
+              <span class="grow"></span>
+              <span class="kbd-hint">Ctrl + Enter</span>
+            </div>
+            <div id="warningArea" class="warning-area"></div>
+            <div class="info-card">
+              <div class="info-title"><svg class="icon"><use href="#i-info"></use></svg><span>排版提示</span></div>
+              <ul>
+                <li>在“版式”中设置纸张、边距和行数，行高会自动计算。</li>
+                <li>“自动段落”会把输入中的换行转换为段落缩进，和原版行为一致。</li>
+                <li>右侧连接 GRBL 设备后，可以直接开始书写当前页。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="paneLayout" class="tab-pane hidden">
+            <div class="pane-head">
+              <div>
+                <h2>版式设置</h2>
+                <p>页面模板、行高和字体</p>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="group-label">页面模板</div>
+              <div class="template-row">
+                <select id="templateSelect" class="select"></select>
+                <button id="btnSaveTemplate" class="icon-button bordered" title="把当前版式另存为模板"><svg class="icon"><use href="#i-plus"></use></svg></button>
+                <button id="btnDeleteTemplate" class="icon-button bordered" title="删除所选模板"><svg class="icon"><use href="#i-trash"></use></svg></button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="group-label">纸张尺寸 <span class="unit">mm</span></div>
+              <div class="grid-2">
+                <label class="field"><span>宽度</span><input id="pageWidth" class="input" type="number" step="0.1" min="20"></label>
+                <label class="field"><span>高度</span><input id="pageHeight" class="input" type="number" step="0.1" min="20"></label>
+                <label class="field"><span>左边距</span><input id="pageLeft" class="input" type="number" step="0.1" min="0"></label>
+                <label class="field"><span>右边距</span><input id="pageRight" class="input" type="number" step="0.1" min="0"></label>
+                <label class="field"><span>上边距</span><input id="pageTop" class="input" type="number" step="0.1" min="0"></label>
+                <label class="field"><span>下边距</span><input id="pageBottom" class="input" type="number" step="0.1" min="0"></label>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="group-label"><span>行高与行数</span><span id="lineModeBadge" class="soft-badge">自动计算行高</span></div>
+              <div class="segmented" id="lineModeSeg" role="tablist" aria-label="行高计算方式">
+                <button class="seg-btn active" data-mode="lines">按行数算行高</button>
+                <button class="seg-btn" data-mode="height">按行高算行数</button>
+              </div>
+              <div class="grid-2">
+                <label class="field"><span>行数</span><input id="lineCount" class="input" type="number" step="1" min="1"></label>
+                <label class="field"><span>行高</span><input id="lineHeight" class="input" type="number" step="0.01" min="0.2"></label>
+              </div>
+              <div id="lineFormula" class="formula"></div>
+              <div class="field-row align-row">
+                <div class="field">
+                  <span>全部行对齐</span>
+                  <div class="segmented small" id="alignSeg" role="tablist" aria-label="全部行对齐">
+                    <button class="seg-btn active" data-align="left">左</button>
+                    <button class="seg-btn" data-align="center">中</button>
+                    <button class="seg-btn" data-align="right">右</button>
+                  </div>
+                </div>
+                <label class="field">
+                  <span>首行对齐</span>
+                  <select id="firstLineAlign" class="select">
+                    <option value="inherit">跟随全部行</option>
+                    <option value="left">左对齐</option>
+                    <option value="center">居中</option>
+                    <option value="right">右对齐</option>
+                    <option value="indent">首行缩进</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="group-label"><span>字体与文字</span><button id="btnOpenFonts" class="link-btn">管理字体</button></div>
+              <div id="fontCurrent" class="font-current"></div>
+              <div class="grid-2">
+                <label class="field"><span>字号 <em>%</em></span><input id="fontSizePercent" class="input" type="number" step="1" min="20" max="200"></label>
+                <label class="field"><span>字间距 <em>mm</em></span><input id="charSpacing" class="input" type="number" step="0.1" min="0"></label>
+              </div>
+              <label class="switch-row">
+                <span class="switch"><input id="autoParagraph" type="checkbox"><span class="slider"></span></span>
+                <span class="switch-copy"><strong>自动段落</strong><small>后续输入行自动缩进，原软件同款行为</small></span>
+              </label>
+              <label class="field inline-field">
+                <span>缩进</span>
+                <select id="paragraphIndent" class="select small">
+                  <option value="1">1 字符</option>
+                  <option value="2">2 字符</option>
+                  <option value="3">3 字符</option>
+                  <option value="4">4 字符</option>
+                  <option value="5">5 字符</option>
+                </select>
+              </label>
+            </div>
+            <div class="setting-group natural-group">
+              <div class="group-label"><span>自然书写随机性</span><span id="naturalValue" class="soft-badge">80%</span></div>
+              <label class="switch-row">
+                <span class="switch"><input id="naturalEnabled" type="checkbox" checked><span class="slider"></span></span>
+                <span class="switch-copy"><strong>笔迹随机起伏</strong><small>每字的大小、倾斜、间距、基线略有不同，行线轻微起伏</small></span>
+              </label>
+              <div class="natural-controls">
+                <input id="naturalStrength" class="natural-range" type="range" min="0" max="100" step="1" value="80" aria-label="自然度">
+                <button id="btnNaturalSeed" type="button" class="btn soft small" title="保持文字和版式不变，换一组随机起伏">换一种笔迹</button>
+              </div>
+              <p class="hint-text">用固定种子生成：同一份稿子预览、导出和真机作业都是同一套笔迹；0% = 完全工整。显示和出字都会带上随机起伏。</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <section class="stage-column">
+        <div class="preview-toolbar">
+          <div class="page-nav">
+            <button id="btnPrevPage" class="icon-button" title="上一页"><svg class="icon"><use href="#i-chevron-left"></use></svg></button>
+            <span id="pageIndicator" class="page-indicator">1 / 1</span>
+            <button id="btnNextPage" class="icon-button" title="下一页"><svg class="icon"><use href="#i-chevron-right"></use></svg></button>
+            <span id="pageDims" class="muted"></span>
+          </div>
+          <div class="preview-options">
+            <label class="check-label"><input id="showGuides" type="checkbox" checked><span>行线</span></label>
+            <label class="check-label"><input id="showTravel" type="checkbox"><span>空移路径</span></label>
+            <span class="toolbar-sep"></span>
+            <button id="btnZoomOut" class="icon-button" title="缩小"><svg class="icon"><use href="#i-minus"></use></svg></button>
+            <button id="btnZoomLabel" class="zoom-label" title="点击切换适应窗口 / 实际大小">适应</button>
+            <button id="btnZoomIn" class="icon-button" title="放大"><svg class="icon"><use href="#i-plus"></use></svg></button>
+            <button id="btnZoomFit" class="icon-button" title="适应窗口"><svg class="icon"><use href="#i-fit"></use></svg></button>
+          </div>
+        </div>
+        <div id="stage" class="stage">
+          <canvas id="pageCanvas"></canvas>
+          <div id="stageOverlay" class="stage-overlay hidden"></div>
+          <div id="stageChip" class="stage-chip hidden"></div>
+        </div>
+        <div class="preview-footer">
+          <span id="previewStatus" class="preview-status">就绪</span>
+          <span id="renderInfo" class="render-info"></span>
+        </div>
+      </section>
+
+      <aside class="panel right-panel">
+        <div class="right-scroll">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><span id="connDot" class="status-dot"></span>设备连接</div>
+              <button id="btnRefreshPorts" class="icon-button small" title="刷新串口"><svg class="icon"><use href="#i-refresh"></use></svg></button>
+            </div>
+            <div class="field-row connection-row">
+              <div class="field grow">
+                <span>端口</span>
+                <select id="portSelect" class="select"></select>
+              </div>
+              <div class="field baud-field">
+                <span>波特率</span>
+                <select id="baudSelect" class="select"></select>
+              </div>
+            </div>
+            <button id="btnConnect" class="btn primary full"><span>连接设备</span></button>
+            <div class="conn-meta">
+              <span id="connStateText">未连接</span>
+              <span id="firmwareText" class="mono">—</span>
+            </div>
+            <div id="serialWarning" class="mini-warning hidden"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">手动控制</div>
+              <span class="soft-badge" id="manualBadge">连接后可用</span>
+            </div>
+            <div class="manual-layout">
+              <div class="jog-pad">
+                <button class="jog-btn up" data-jog="Y+" title="Y+"><svg class="icon"><use href="#i-arrow-up"></use></svg></button>
+                <button class="jog-btn left" data-jog="X-" title="X-"><svg class="icon"><use href="#i-arrow-left"></use></svg></button>
+                <button class="jog-btn center" data-jog="home" title="回工件原点"><svg class="icon"><use href="#i-home"></use></svg></button>
+                <button class="jog-btn right" data-jog="X+" title="X+"><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+                <button class="jog-btn down" data-jog="Y-" title="Y-"><svg class="icon"><use href="#i-arrow-down"></use></svg></button>
+              </div>
+              <div class="manual-side">
+                <label class="field">
+                  <span>点动距离</span>
+                  <select id="jogDistance" class="select small">
+                    <option value="0.1">0.1 mm</option>
+                    <option value="1" selected>1 mm</option>
+                    <option value="5">5 mm</option>
+                    <option value="10">10 mm</option>
+                    <option value="50">50 mm</option>
+                    <option value="100">100 mm</option>
+                  </select>
+                </label>
+                <div class="pen-row">
+                  <button id="btnPenUp" class="btn soft"><svg class="icon"><use href="#i-arrow-up"></use></svg><span>抬笔</span></button>
+                  <button id="btnPenDown" class="btn soft"><svg class="icon"><use href="#i-arrow-down"></use></svg><span>落笔</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2 control-grid">
+              <button id="btnSetOrigin" class="btn soft small">设置原点</button>
+              <button id="btnGoHome" class="btn soft small">回原点</button>
+              <button id="btnMachineHome" class="btn soft small">机械原点</button>
+              <button id="btnUnlock" class="btn soft small">解除警报</button>
+              <button id="btnSleep" class="btn soft small">关闭电机</button>
+              <button id="btnReset" class="btn soft small">复位</button>
+            </div>
+          </section>
+
+          <section class="card job-card">
+            <div class="card-head">
+              <div class="card-title">书写作业</div>
+              <div class="card-actions">
+                <span id="jobBadge" class="soft-badge">空闲</span>
+                <button id="btnOpenLog" class="icon-button small" title="命令日志"><svg class="icon"><use href="#i-terminal"></use></svg></button>
+                <button id="btnOpenSettings" class="icon-button small" title="运动参数"><svg class="icon"><use href="#i-sliders"></use></svg></button>
+              </div>
+            </div>
+            <div class="job-summary">
+              <span id="jobPageText">当前页 1 / 1</span>
+              <span id="jobTimeText">预计 --</span>
+            </div>
+            <div class="progress-track"><div id="jobProgressBar" class="progress-fill"></div></div>
+            <div class="job-percent-row">
+              <span id="jobPercentText">0%</span>
+              <span id="jobElapsedText">00:00</span>
+            </div>
+            <div class="job-actions">
+              <button id="btnStartJob" class="btn primary job-start"><svg class="icon"><use href="#i-play"></use></svg><span>开始书写</span></button>
+              <div class="job-sub-actions">
+                <button id="btnPauseJob" class="btn soft" disabled><svg class="icon"><use href="#i-pause"></use></svg><span id="pauseLabel">暂停</span></button>
+                <button id="btnStopJob" class="btn danger-soft" disabled><svg class="icon"><use href="#i-stop"></use></svg><span>终止</span></button>
+              </div>
+            </div>
+            <div id="jobHint" class="job-hint">连接机器后可开始书写</div>
+            <div id="motionSummary" class="motion-summary"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="bottomDot" class="status-dot"></span>
+        <span id="bottomConn">未连接</span>
+        <span class="status-sep">•</span>
+        <span id="bottomFirmware">—</span>
+      </div>
+      <div class="status-right">
+        <span id="saveState">尚未保存</span>
+        <span class="status-sep">•</span>
+        <span>墨刻 Studio <span id="appVersion"></span></span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="settingsDialog" class="app-dialog">
+    <form method="dialog" id="settingsForm" class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>运动参数</h2>
+          <p>这些设置用于生成 G-code 和机器手动控制。</p>
+        </div>
+        <button type="button" class="icon-button" id="settingsClose"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-section">
+          <div class="form-section-title">笔控制方式</div>
+          <label class="field">
+            <span>笔类型</span>
+            <select id="penType" class="select">
+              <option value="stepper">步进笔控（Z 轴）</option>
+              <option value="servo">舵机笔控</option>
+              <option value="laser">激光雕刻</option>
+              <option value="servo_bachin">舵机笔控 2</option>
+            </select>
+          </label>
+          <div id="stepperFields" class="grid-3">
+            <label class="field"><span>抬笔 Z <em>mm</em></span><input id="zUp" class="input" type="number" step="0.1"></label>
+            <label class="field"><span>落笔 Z <em>mm</em></span><input id="zDown" class="input" type="number" step="0.1"></label>
+            <label class="field"><span>升降速度 <em>mm/min</em></span><input id="zSpeed" class="input" type="number" step="100" min="1"></label>
+          </div>
+          <div id="servoFields" class="grid-3 hidden">
+            <label class="field"><span>落笔 PWM <em>S</em></span><input id="laserPower" class="input" type="number" step="1" min="0"></label>
+          </div>
+          <div id="servoBachinFields" class="grid-3 hidden">
+            <label class="field"><span>抬笔 PWM <em>S</em></span><input id="penUpPos" class="input" type="number" step="1" min="0"></label>
+            <label class="field"><span>落笔 PWM <em>S</em></span><input id="penDownPos" class="input" type="number" step="1" min="0"></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">速度</div>
+          <div class="grid-2">
+            <label class="field"><span>绘图进给 F <em>mm/min</em></span><input id="feedRate" class="input" type="number" step="100" min="1"></label>
+            <label class="field"><span>空移进给 F <em>mm/min</em></span><input id="jogSpeed" class="input" type="number" step="100" min="1"></label>
+            <label class="field"><span>落笔停顿 <em>秒</em></span><input id="toolOnDelay" class="input" type="number" step="0.05" min="0"></label>
+            <label class="field"><span>抬笔停顿 <em>秒</em></span><input id="toolOffDelay" class="input" type="number" step="0.05" min="0"></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">零点</div>
+          <label class="switch-row">
+            <span class="switch"><input id="autoSetZero" type="checkbox"><span class="slider"></span></span>
+            <span class="switch-copy"><strong>每次书写前自动设零点</strong><small>把当前笔位置设为工件原点</small></span>
+          </label>
+          <div class="grid-2">
+            <label class="field"><span>原点偏置 X <em>mm</em></span><input id="offsetX" class="input" type="number" step="0.1"></label>
+            <label class="field"><span>原点偏置 Y <em>mm</em></span><input id="offsetY" class="input" type="number" step="0.1"></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">自定义 G-code</div>
+          <div class="grid-2">
+            <label class="field"><span>开始前 G-code</span><textarea id="startGcode" class="textarea small" rows="3" placeholder="例如：G21&#10;G90"></textarea></label>
+            <label class="field"><span>结束后 G-code</span><textarea id="endGcode" class="textarea small" rows="3" placeholder="可选"></textarea></label>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn soft" id="settingsCancel">取消</button>
+        <button type="button" class="btn primary" id="settingsApply">应用</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="fontsDialog" class="app-dialog wide">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>字体</h2>
+          <p>字形按顺序回退：首选字体缺少的字，会用后面的字体补上。</p>
+        </div>
+        <button type="button" class="icon-button" id="fontsClose"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-body font-dialog-body">
+        <div class="font-stack-panel">
+          <div class="form-section-title">当前字体顺序</div>
+          <div id="fontDraftStack" class="font-stack"></div>
+          <button type="button" id="btnImportFont" class="btn soft small"><svg class="icon"><use href="#i-upload"></use></svg><span>导入 .gfont 字体</span></button>
+          <p class="hint-text">当前版本使用原版软件的 .gfont 单线字体，已自动读取原软件安装目录中的字体文件。</p>
+        </div>
+        <div class="font-list" id="fontList"></div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="fontsCancel" class="btn soft">取消</button>
+        <button type="button" id="fontsApply" class="btn primary">应用</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="logDialog" class="app-dialog wide">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>命令日志</h2>
+          <p>发送给控制器和从控制器返回的命令。</p>
+        </div>
+        <button type="button" class="icon-button" id="logClose"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-toolbar">
+        <label class="check-label"><input type="checkbox" id="logAutoScroll" checked><span>跟随最新</span></label>
+        <span class="grow"></span>
+        <button type="button" id="logCopy" class="btn soft small">复制全部</button>
+        <button type="button" id="logClear" class="btn soft small">清空</button>
+      </div>
+      <div id="logList" class="log-list selectable"></div>
+    </div>
+  </dialog>
+
+  <dialog id="aboutDialog" class="app-dialog">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>墨刻 Studio</h2>
+          <p>奎享雕刻的现代复刻版 · GRBL 书写机排版与控制</p>
+        </div>
+        <button type="button" class="icon-button" id="aboutClose"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-body about-body">
+        <div class="about-mark">墨</div>
+        <p>面向 GRBL 1.1 笔式书写机的本地排版和控制软件。它复刻了原软件的文稿排版、自动段落、自动行高、模板、字体回退和串口书写流程，并换成了新的桌面界面。</p>
+        <div class="about-grid">
+          <div><span>版本</span><strong id="aboutVersion">1.0.0</strong></div>
+          <div><span>通信</span><strong>GRBL 1.1 · 115200</strong></div>
+          <div><span>字体</span><strong>.gfont 单线字库</strong></div>
+          <div><span>许可</span><strong>本地使用</strong></div>
+        </div>
+        <div class="about-section">
+          <h3>快捷键</h3>
+          <ul>
+            <li><kbd>Ctrl</kbd> + <kbd>O</kbd> 打开项目</li>
+            <li><kbd>Ctrl</kbd> + <kbd>S</kbd> 保存项目</li>
+            <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 书写当前页</li>
+            <li><kbd>Ctrl</kbd> + <kbd>,</kbd> 运动参数</li>
+            <li><kbd>Esc</kbd> 关闭菜单或对话框</li>
+          </ul>
+        </div>
+        <p class="hint-text">字体和模板仍保存在本机；不会联网，也不会上传文稿。原软件安装目录中的字体只在本机读取。</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="aboutOk" class="btn primary">好的</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="calibrationDialog" class="app-dialog">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>任务前校准</h2>
+          <p>每次正式书写前，先确认龙门架的实际起点。软件会先抬起笔；请用点动把笔尖移回固定的物理起始参考点，再点“校准并开始书写”。</p>
+        </div>
+        <button type="button" class="icon-button" id="calibrationClose" title="取消"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-body calibration-body">
+        <div class="calibration-step">
+          <span class="calibration-no">1</span>
+          <div class="calibration-copy">
+            <strong>抬起笔</strong>
+            <p>打开本窗口时会自动发送抬笔命令。抬笔成功前，点动和开始按钮保持禁用，避免笔尖拖到纸面。</p>
+          </div>
+        </div>
+        <div class="calibration-step">
+          <span class="calibration-no">2</span>
+          <div class="calibration-copy">
+            <strong>把笔尖移回固定的起始参考点</strong>
+            <p>如果刚才碰到过龙门架导致整体坐标偏移，请用点动把笔尖移回你平时使用的页面起始点；也可以先手动扶正，再点动微调。</p>
+          </div>
+        </div>
+        <div class="calibration-step">
+          <span class="calibration-no">3</span>
+          <div class="calibration-copy">
+            <strong>点击“校准并开始书写”</strong>
+            <p>软件会把当前位置重新设为工件零点（G10），确认零点后才开始正式发送页面作业。</p>
+          </div>
+        </div>
+        <div class="calibration-panel">
+          <div class="jog-pad calibration-jog-pad">
+            <button type="button" class="jog-btn up" data-calibration-jog="Y+" title="向上点动 (Y+)"><svg class="icon"><use href="#i-arrow-up"></use></svg></button>
+            <button type="button" class="jog-btn left" data-calibration-jog="X-" title="向左点动 (X-)"><svg class="icon"><use href="#i-arrow-left"></use></svg></button>
+            <span class="calibration-jog-center">定位</span>
+            <button type="button" class="jog-btn right" data-calibration-jog="X+" title="向右点动 (X+)"><svg class="icon"><use href="#i-arrow-right"></use></svg></button>
+            <button type="button" class="jog-btn down" data-calibration-jog="Y-" title="向下点动 (Y-)"><svg class="icon"><use href="#i-arrow-down"></use></svg></button>
+          </div>
+          <div class="calibration-side">
+            <div class="calibration-readout">
+              <span id="calibrationMachineState" class="calibration-state">等待状态…</span>
+              <span id="calibrationPosition" class="calibration-position">MPos —</span>
+            </div>
+            <div class="calibration-reference-row hidden">
+              <span id="calibrationReference" class="calibration-reference">固定基准：未设置（可点动后保存）</span>
+              <button type="button" id="calibrationGotoRef" class="btn soft small">回固定基准</button>
+              <button type="button" id="calibrationSaveRef" class="btn soft small">把当前点设为固定基准</button>
+              <button type="button" id="calibrationClearRef" class="btn soft small">清除基准</button>
+            </div>
+            <div class="calibration-actions">
+              <label class="field">
+                <span>点动步长</span>
+                <select id="calibrationJogDistance" class="select small">
+                  <option value="0.1">0.1 mm</option>
+                  <option value="1" selected>1 mm</option>
+                  <option value="5">5 mm</option>
+                  <option value="10">10 mm</option>
+                  <option value="50">50 mm</option>
+                </select>
+              </label>
+              <button type="button" id="calibrationPenUp" class="btn soft">重新抬笔</button>
+            </div>
+            <div id="calibrationHint" class="calibration-hint busy" aria-live="polite">正在抬笔，请稍候…</div>
+          </div>
+        </div>
+        <p class="calibration-note"><strong>说明：</strong>动态基准：每次打开先抬笔，由你用点动把笔尖放到本次起始点，点“校准并开始书写”后才把当前笔尖位置设为零并开始作业；软件不会自动移动到任何固定坐标。这里校准的是坐标原点，不能纠正已经歪斜的龙门架；没有限位开关或位置反馈时，“软限位/虚拟限位”不能识别被碰后的真实位置。</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="calibrationCancel" class="btn soft">取消</button>
+        <button type="button" id="calibrationConfirm" class="btn primary" disabled>校准并开始书写</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="paragraphDialog" class="app-dialog wide">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>逐段缩进与对齐</h2>
+          <p>每个换行是一段。首行缩进只影响该段第一行的起点；整段左缩进影响该段所有折行后的行。留空 = 沿用全局版式。</p>
+        </div>
+        <button type="button" class="icon-button" id="paragraphClose" title="取消"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="dialog-toolbar">
+        <span id="paragraphSummary" class="hint-text"></span>
+        <span class="grow"></span>
+        <button type="button" id="paragraphResetAll" class="btn soft small">全部恢复自动</button>
+      </div>
+      <div class="dialog-body paragraph-dialog-body">
+        <div class="paragraph-grid-head">
+          <span>段</span><span>文字</span><span>首行缩进 (mm)</span><span>整段左缩进 (mm)</span><span>对齐</span>
+        </div>
+        <div id="paragraphRows" class="paragraph-rows"></div>
+        <p class="hint-text">填写数字即为该段单独覆盖（0 表示不缩进）。Word 导入后，首行/左缩进和居中、右对齐会显示在这里，可继续修改。“自动段落”对已设置首行缩进的段落不重复叠加。</p>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="paragraphCancel" class="btn soft">取消</button>
+        <button type="button" id="paragraphApply" class="btn primary">应用逐段格式</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="promptDialog" class="app-dialog small">
+    <form method="dialog" class="dialog-card" id="promptForm">
+      <div class="dialog-head">
+        <div>
+          <h2 id="promptTitle">输入名称</h2>
+          <p id="promptMessage"></p>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span id="promptLabel">名称</span>
+          <input id="promptInput" class="input" type="text" maxlength="80" autocomplete="off">
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="promptCancel" class="btn soft">取消</button>
+        <button type="submit" id="promptOk" class="btn primary">确定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="app-dialog small">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2 id="confirmTitle">确认</h2>
+          <p id="confirmMessage"></p>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="confirmCancel" class="btn soft">取消</button>
+        <button type="button" id="confirmOk" class="btn primary">确定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <div id="bootOverlay" class="boot-overlay">
+    <div class="boot-card">
+      <div class="boot-mark">墨</div>
+      <div class="boot-title">墨刻 Studio</div>
+      <div class="boot-sub" id="bootSub">正在准备字体与页面…</div>
+      <div class="boot-bar"><div></div></div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
