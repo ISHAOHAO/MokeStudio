@@ -12,15 +12,7 @@ D:\Work\KvenjoyStudio\dist\墨刻 Studio-v1.4.12-win32-x64\墨刻Studio.exe
 
 整个 `墨刻 Studio-win32-x64` 文件夹可以一起复制到其它位置；直接双击 `墨刻Studio.exe` 即可。应用没有代码签名，Windows 可能会显示“未知发布者”/SmartScreen 提示，这是未签名应用常见的提示。
 
-![主界面](docs/final-main.png)
-
-![版式界面与自动行高](docs/final-layout.png)
-
-![每次开始书写前的任务前校准窗口](docs/v120-calibration.png)
-
-![逐段缩进与对齐](docs/v130-paragraph-dialog.png)
-
-![自然书写随机性：关闭 / 65% / 85% 的对比（成品图预览）](docs/v140-natural-compare.png)
+![主界面：励志示例文本的排版与书写预览](docs/preview.png)
 
 ## 一、先看这里：安全和首次连接
 
