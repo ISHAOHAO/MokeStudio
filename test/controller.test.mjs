@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { buildJobPacket } from '../src/core/gcode.mjs';
 
 const require = createRequire(import.meta.url);
 const { GrblController } = require('../src/main/grbl-controller.cjs');
@@ -292,4 +293,23 @@ test('MockGrblTransport completes a short job end to end', async () => {
   } finally {
     await controller.disconnect();
   }
+});
+
+test('demo transport completes an opt-in rotated writing packet', async () => {
+  const controller = new GrblController({
+    windowBytes:100, transportFactory:() => new MockGrblTransport({timeScale:0.002,minDelay:1})
+  });
+  try {
+    await controller.connect({port:'DEMO', baud:115200,mock:true});
+    const packet = buildJobPacket({strokes:[[10,15,25,15,25,30]]},{writingRotation:180},{pageSize:{width:100,height:70},forceZero:true,splitAutoZero:true});
+    assert.ok(packet.lines.includes('G0 X90.000Y-55.000F4000.0'));
+    for (const command of packet.preCommands) await controller.sendCommand(command);
+    const completed = await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('rotated mock job timed out')),6000);
+      controller.once('jobComplete',summary=>{clearTimeout(timer);resolve(summary);});
+      controller.once('jobError',error=>{clearTimeout(timer);reject(error);});
+      controller.runJob({lines:packet.lines,meta:{penUpLine:packet.penUpLine,penDownLine:packet.penDownLine}}).catch(error=>{clearTimeout(timer);reject(error);});
+    });
+    assert.equal(completed.total,packet.lines.length);
+  } finally { await controller.disconnect(); }
 });

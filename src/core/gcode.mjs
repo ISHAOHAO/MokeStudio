@@ -173,6 +173,38 @@ export function sequenceStrokes(strokes, start = [0, 0]) {
   return { ordered, travelSegments, travelDistance, drawDistance };
 }
 
+/** Only the explicitly supported rotation is applied. Older projects use 0°. */
+export function normalizeWritingRotation(value) {
+  return value === 180 || value === '180' ? 180 : 0;
+}
+
+/**
+ * Rotate page geometry around the center of the physical sheet, without
+ * changing stroke order, calibration, or the page-to-machine Y conversion.
+ * A 0° page is returned unchanged (including legacy pages with no dimensions).
+ */
+export function orientWritingPage(page, pageSize, rotation) {
+  if (!page || normalizeWritingRotation(rotation) === 0) return page;
+  const width = Number(pageSize?.width);
+  const height = Number(pageSize?.height);
+  if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+    throw new Error('180° 书写需要有效的纸张宽度和高度');
+  }
+  const strokes = (page.strokes || []).map((stroke) => {
+    if (!stroke || stroke.length < 2) return stroke;
+    const out = stroke.slice();
+    for (let i = 0; i + 1 < out.length; i += 2) {
+      out[i] = width - Number(out[i]);
+      out[i + 1] = height - Number(out[i + 1]);
+    }
+    return out;
+  });
+  const missingMarks = (page.missingMarks || []).map((mark) => ({
+    ...mark, x: width - mark.x - mark.w, y: height - mark.y - mark.h
+  }));
+  return { ...page, strokes, missingMarks };
+}
+
 /**
  * Build the G-code lines for one laid-out page.
  *
@@ -182,6 +214,7 @@ export function sequenceStrokes(strokes, start = [0, 0]) {
  */
 export function generatePageGcode(page, motion = {}, options = {}) {
   const lines = [];
+  page = orientWritingPage(page, options.pageSize, motion.writingRotation);
   const pen = penCommands(motion);
   const feed = motion.feedRate ?? 4000;
   const jog = motion.jogSpeed ?? feed;
@@ -255,8 +288,9 @@ export function gcodeText(lines) {
 }
 
 /** Tiny helper used by the UI for estimated job time. */
-export function estimateJobSeconds(page, motion = {}) {
-  const { travelDistance, drawDistance } = sequenceStrokes(page.strokes || []);
+export function estimateJobSeconds(page, motion = {}, options = {}) {
+  const oriented = orientWritingPage(page, options.pageSize, motion.writingRotation);
+  const { travelDistance, drawDistance } = sequenceStrokes(oriented.strokes || []);
   const feed = Math.max(1, Number(motion.feedRate) || 4000); // mm/min
   const jog = Math.max(1, Number(motion.jogSpeed) || feed);
   return (drawDistance / feed + travelDistance / jog) * 60;
@@ -282,7 +316,7 @@ export function buildJobPacket(page, motion = {}, options = {}) {
   const forceZero = Boolean(options.forceZero);
   const includeInlineZero = autoZero && !splitAutoZero && !forceZero;
   const usePreZero = forceZero || (splitAutoZero && autoZero);
-  const gcode = generatePageGcode(page, motion, { includeAutoZero: includeInlineZero });
+  const gcode = generatePageGcode(page, motion, { includeAutoZero: includeInlineZero, pageSize: options.pageSize });
   const pen = penCommands(motion);
   const feed = Math.max(1, Number(motion.feedRate) || 4000);
   const jog = Math.max(1, Number(motion.jogSpeed) || feed);

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { layoutText } from '../src/core/layout.mjs';
 import {
   formatFloat, zeroCommand, jogCommand, penCommands, orderStrokes, sequenceStrokes,
-  generatePageGcode, gcodeText, estimateJobSeconds, buildJobPacket
+  generatePageGcode, gcodeText, estimateJobSeconds, buildJobPacket, orientWritingPage, normalizeWritingRotation
 } from '../src/core/gcode.mjs';
 
 const require = createRequire(import.meta.url);
@@ -231,4 +231,46 @@ test('real font layout produces a valid G-code page', { skip: fontSkip }, () => 
   assert.equal(result.stats.commandCount, result.lines.length);
   assert.ok(result.stats.drawDistance > 0);
   assert.ok(result.lines.some((l) => l.startsWith('G1 X')));
+});
+
+test('180° rotates asymmetric page strokes and missing marks about the sheet center without mutation', () => {
+  const pageSize = { width: 100, height: 70 };
+  const source = { strokes: [[10,15,25,15,25,30], [0,0,100,70]], missingMarks: [{ x: 4, y: 9, w: 6, h: 7, char: 'A' }] };
+  const original = structuredClone(source);
+  const rotated = orientWritingPage(source, pageSize, 180);
+  assert.deepEqual(rotated.strokes, [[90,55,75,55,75,40], [100,70,0,0]]);
+  assert.deepEqual(rotated.missingMarks, [{ x: 90, y: 54, w: 6, h: 7, char: 'A' }]);
+  assert.deepEqual(source, original);
+  for (const stroke of rotated.strokes) for (let i=0; i<stroke.length; i+=2) {
+    assert.ok(stroke[i]>=0 && stroke[i]<=pageSize.width);
+    assert.ok(stroke[i+1]>=0 && stroke[i+1]<=pageSize.height);
+  }
+  assert.deepEqual(orientWritingPage(rotated, pageSize, 180), source);
+  assert.equal(orientWritingPage(source, null, 0), source);
+  assert.throws(() => orientWritingPage(source, {width:0,height:70},180), /纸张/);
+});
+
+test('rotation is opt-in and serialized project values normalize to a safe default', () => {
+  assert.equal(normalizeWritingRotation(JSON.parse(JSON.stringify({ writingRotation:180 })).writingRotation), 180);
+  assert.equal(normalizeWritingRotation('180'), 180);
+  for (const value of [undefined, null, 0, '0', 90, -180, true, 'invalid']) {
+    assert.equal(normalizeWritingRotation(value),0);
+    assert.deepEqual(generatePageGcode(page, {...stepper, writingRotation:value}), generatePageGcode(page,stepper));
+  }
+});
+
+test('180° packet uses the same transformed geometry for live and export while retaining calibration and pen settings', () => {
+  const pageSize = { width:100, height:70 };
+  const source = { strokes:[[10,15,25,15,25,30]] };
+  const motion = {...stepper, writingRotation:180, offsetX:2, offsetY:-1, startGcode:'G17', endGcode:'M9'};
+  const live = buildJobPacket(source,motion,{pageSize,splitAutoZero:true,forceZero:true});
+  const exported = buildJobPacket(source,motion,{pageSize});
+  assert.deepEqual(live.preCommands,['G10 P0 L20 X2.0Y-1.0Z0']);
+  assert.deepEqual(exported.lines.slice(1),live.lines);
+  assert.deepEqual(live.lines.filter(l=>/^G[01] X/.test(l)),['G0 X90.000Y-55.000F4000.0','G1 X75.000Y-55.000F4000.0','G1 X75.000Y-40.000F4000.0']);
+  assert.equal(live.penUpLine,'G1G90 Z0.0F10000');
+  assert.equal(live.penDownLine,'G1G90 Z4.0F10000');
+  assert.equal(live.lines[0],'G17');
+  assert.deepEqual(live.lines.slice(-2),['G90G0 X0Y0','M9']);
+  closeTo(live.estimateSeconds,estimateJobSeconds(source,motion,{pageSize}));
 });

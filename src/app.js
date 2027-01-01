@@ -8,7 +8,7 @@ import { BUILTIN_TEMPLATE_DEFS } from './core/templates.mjs';
 import { normalizeNaturalWriting, randomNaturalSeed } from './core/natural-writing.mjs';
 import {
   buildJobPacket, gcodeText, penCommands, zeroCommand, jogCommand,
-  sequenceStrokes, formatFloat
+  sequenceStrokes, formatFloat, normalizeWritingRotation, orientWritingPage
 } from './core/gcode.mjs';
 
 const api = window.moke;
@@ -32,7 +32,7 @@ const DEFAULT_PAGE = {
 const DEFAULT_MOTION = {
   feedRate: 4000, jogSpeed: 4000,
   toolOnDelay: 0, toolOffDelay: 0,
-  autoSetZero: true, offsetX: 0, offsetY: 0,
+  autoSetZero: true, offsetX: 0, offsetY: 0, writingRotation: 0,
   startGcode: '', endGcode: '',
   penType: 'stepper',
   zUp: 0, zDown: 4, zSpeed: 10000,
@@ -335,6 +335,7 @@ function normalizeMotion(raw = {}) {
     toolOnDelay: clampNumber(m.toolOnDelay, 0, 0, 100),
     toolOffDelay: clampNumber(m.toolOffDelay, 0, 0, 100),
     autoSetZero: m.autoSetZero !== undefined ? Boolean(m.autoSetZero) : Boolean(m.autoZero ?? true),
+    writingRotation: normalizeWritingRotation(m.writingRotation),
     offsetX: clampNumber(m.offsetX, 0, -1000, 1000),
     offsetY: clampNumber(m.offsetY, 0, -1000, 1000),
     startGcode: String(m.startGcode ?? ''),
@@ -1116,7 +1117,8 @@ function renderPreview() {
   const page = state.project.page;
   const layout = state.layout;
   const metrics = layout ? layout.metrics : computePageMetrics(page);
-  const pageData = currentPageData();
+  const rotation = state.project.motion.writingRotation;
+  const pageData = orientWritingPage(currentPageData(), page, rotation);
   const fitScale = Math.min((w - 72) / page.width, (h - 72) / page.height);
   const scale = Math.max(0.1, state.view.autoFit ? fitScale : state.view.scale);
   if (state.view.autoFit) {
@@ -1157,9 +1159,10 @@ function renderPreview() {
     ctx.save();
     ctx.beginPath();
     for (let i = 0; i <= metrics.lineCount; i++) {
-      const y = originY + (metrics.top + i * metrics.lineHeight) * scale;
-      const x1 = originX + metrics.left * scale;
-      const x2 = originX + (page.width - metrics.right) * scale;
+      const guideY = metrics.top + i * metrics.lineHeight;
+      const y = originY + (rotation === 180 ? page.height - guideY : guideY) * scale;
+      const x1 = originX + (rotation === 180 ? metrics.right : metrics.left) * scale;
+      const x2 = originX + (page.width - (rotation === 180 ? metrics.left : metrics.right)) * scale;
       ctx.moveTo(x1, y);
       ctx.lineTo(x2, y);
     }
@@ -1305,7 +1308,7 @@ function updateMotionSummary() {
   if (motion.penType === 'stepper') penExtra = `抬/落 Z ${formatInput(motion.zUp, 2)} / ${formatInput(motion.zDown, 2)} mm`;
   else if (motion.penType === 'servo_bachin') penExtra = `抬/落 PWM ${motion.penUpPos} / ${motion.penDownPos}`;
   else penExtra = `落笔 PWM ${motion.laserPower}`;
-  const summary = `${PEN_TYPE_LABELS[motion.penType]} · 进给 ${formatInput(motion.feedRate, 0)} mm/min · ${penExtra} · 零点${motion.autoSetZero ? '自动' : '手动'}`;
+  const summary = `${PEN_TYPE_LABELS[motion.penType]} · 进给 ${formatInput(motion.feedRate, 0)} mm/min · ${penExtra} · 零点${motion.autoSetZero ? '自动' : '手动'} · 书写 ${motion.writingRotation}°`;
   setText('motionSummary', summary);
 }
 
@@ -1921,7 +1924,7 @@ function buildPageJob(pageData, { splitAutoZero = false, forceZero = false } = {
   if (!pageData || !state.project) return null;
   // splitAutoZero separates the slow G10 work-offset write from the 100-byte
   // GRBL stream. The UI sends packet.preCommands with its own ok wait first.
-  return buildJobPacket(pageData, state.project.motion, { splitAutoZero, forceZero });
+  return buildJobPacket(pageData, state.project.motion, { splitAutoZero, forceZero, pageSize: state.project.page });
 }
 
 /* --------------------------------------------------------------------------
@@ -2039,6 +2042,7 @@ function openCalibrationDialog() {
   state.calibration.busyText = '';
   state.machine.statusRaw = '';
   $('calibrationJogDistance').value = '1';
+  $('calibrationRotationNote').hidden = state.project.motion.writingRotation !== 180;
   dialog.showModal();
   startCalibrationPolling();
   updateCalibrationUi();
@@ -2423,6 +2427,8 @@ function openSettingsDialog() {
   if (!state.project) return;
   const motion = state.project.motion;
   $('penType').value = motion.penType;
+  $('writingRotation').value = String(motion.writingRotation);
+  $('writingRotation').disabled = isJobActive();
   $('zUp').value = formatInput(motion.zUp, 3);
   $('zDown').value = formatInput(motion.zDown, 3);
   $('zSpeed').value = formatInput(motion.zSpeed, 0);
@@ -2456,6 +2462,7 @@ function applySettingsDialog() {
   const updated = normalizeMotion({
     ...current,
     penType: $('penType').value,
+    writingRotation: isJobActive() ? current.writingRotation : $('writingRotation').value,
     zUp: formNumber('zUp', current.zUp),
     zDown: formNumber('zDown', current.zDown),
     zSpeed: formNumber('zSpeed', current.zSpeed),
@@ -2474,6 +2481,7 @@ function applySettingsDialog() {
   });
   state.project.motion = updated;
   updateMotionSummary();
+  scheduleRender();
   const dialog = $('settingsDialog');
   if (dialog.open) dialog.close();
   scheduleSave();

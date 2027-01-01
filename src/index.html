@@ -428,6 +428,14 @@
           </div>
         </div>
         <div class="form-section">
+          <div class="form-section-title">书写方向</div>
+          <label class="field"><span>旋转角度</span><select id="writingRotation" class="select">
+            <option value="0">0°（正常书写）</option>
+            <option value="180">180°（整页倒转书写）</option>
+          </select></label>
+          <p class="hint-text">180° 围绕纸张中心旋转，预览、导出和书写方向一致。原点校准、笔高和手动控制不变。</p>
+        </div>
+        <div class="form-section">
           <div class="form-section-title">零点</div>
           <label class="switch-row">
             <span class="switch"><input id="autoSetZero" type="checkbox"><span class="slider"></span></span>
@@ -599,6 +607,7 @@
             <div id="calibrationHint" class="calibration-hint busy" aria-live="polite">正在抬笔，请稍候…</div>
           </div>
         </div>
+        <p id="calibrationRotationNote" class="calibration-note" hidden><strong>180° 书写：</strong>页面内容已倒转，仍使用设备正常方向的纸面坐标原点。请先确认纸张可用范围及预览中的方向。</p>
         <p class="calibration-note"><strong>说明：</strong>动态基准：每次打开先抬笔，由你用点动把笔尖放到本次起始点，点“校准并开始书写”后才把当前笔尖位置设为零并开始作业；软件不会自动移动到任何固定坐标。这里校准的是坐标原点，不能纠正已经歪斜的龙门架；没有限位开关或位置反馈时，“软限位/虚拟限位”不能识别被碰后的真实位置。</p>
       </div>
       <div class="dialog-foot">
