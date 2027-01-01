@@ -7,6 +7,17 @@ const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
 const api = {
   boot: () => invoke('app:boot'),
 
+  updates: {
+    check: () => invoke('updates:check'),
+    download: () => invoke('updates:download'),
+    install: (restart) => invoke('updates:install', restart),
+    auto: (enabled) => invoke('updates:auto', enabled),
+    cancelExit: () => invoke('updates:cancelExit'),
+    releases: () => invoke('updates:releases'),
+    onProgress: (callback) => { ipcRenderer.on('updates:progress', (_event, percent) => callback(percent)); },
+    onExit: (callback) => { ipcRenderer.on('updates:exit', () => callback()); }
+  },
+
   fonts: {
     glyphs: (fontFiles, codes) => invoke('fonts:glyphs', { fontFiles, codes }),
     import: () => invoke('fonts:import')

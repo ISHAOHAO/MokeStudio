@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { packager } from '@electron/packager';
 
@@ -14,9 +15,8 @@ const options = {
   platform: 'win32',
   arch: 'x64',
   electronVersion: pkg.devDependencies.electron.replace(/^[^0-9]*/, ''),
-  // MOKE_PACK_OUT allows building a new version while the previous packaged
-  // app is still open from dist\墨刻 Studio-win32-x64.
-  out: process.env.MOKE_PACK_OUT || path.join(root, 'dist'),
+  // Keep previous releases intact when packaging a new version.
+  out: process.env.MOKE_PACK_OUT || path.join(root, 'dist', 'v' + pkg.version),
   overwrite: true,
   // Keep the bundled .gfont files and the serialport prebuild on disk. The
   // renderer never gets Node integration; this is only about native binaries.
@@ -55,3 +55,13 @@ if (process.env.ELECTRON_ZIP_DIR) options.electronZipDir = process.env.ELECTRON_
 
 const appPaths = await packager(options);
 console.log(appPaths.join('\n'));
+
+// Build the companion update asset only from a font-free public distribution.
+if (process.env.MOKE_PUBLIC_BUILD === '1' && process.env.MAKENSIS_EXE) {
+  const output = path.resolve(options.out, 'MokeStudio-v' + pkg.version + '-win32-x64-update.exe');
+  execFileSync(process.env.MAKENSIS_EXE, [
+    '/V2', '/DVERSION=' + pkg.version, '/DSOURCE=' + path.resolve(appPaths[0]),
+    '/DOUTPUT=' + output, path.join(root, 'scripts', 'update.nsi')
+  ], { stdio: 'inherit', windowsHide: true });
+  console.log(output);
+}

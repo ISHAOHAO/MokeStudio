@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, dialog, Menu, shell, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, shell, clipboard, screen, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -16,6 +16,20 @@ const { GrblController } = require('./src/main/grbl-controller.cjs');
 const { SerialTransport, listSerialPorts, loadSerialPort } = require('./src/main/serial-transport.cjs');
 const { MockGrblTransport } = require('./src/main/mock-transport.cjs');
 const { parseDocxBuffer } = require('./src/main/docx.cjs');
+const { releases, checkRelease, downloadRelease, prepareInstall } = require('./src/main/updates.cjs');
+
+const canUpdate = app.isPackaged && process.platform === 'win32' && process.arch === 'x64';
+const updateFile = path.join(app.getPath('userData'), 'MokeStudio-update.exe');
+let release = null;
+let updating = false;
+let installing = false;
+let downloaded = false;
+let updateOnExit = false;
+let awaitingSave = false;
+
+function deviceInUse() {
+  return controller && (controller.job || controller.connected || controller.connecting);
+}
 
 let mainWindow = null;
 let controller = null;
@@ -105,6 +119,14 @@ function createWindow() {
     if (!url.startsWith('file://')) event.preventDefault();
   });
   mainWindow.on('close', (event) => {
+    if (installing || awaitingSave) { event.preventDefault(); return; }
+    if (updateOnExit && downloaded && !deviceInUse()) {
+      event.preventDefault();
+      updateOnExit = false;
+      awaitingSave = true;
+      sendToRenderer('updates:exit');
+      return;
+    }
     if (windowClosing) return;
     if (!controller) return;
     if (!controller.job && !controller.connected && !controller.connecting) return;
@@ -128,13 +150,52 @@ function createWindow() {
 }
 
 function registerIpc() {
+  ipcMain.handle('updates:check', async () => {
+    if (updating || installing) throw new Error('正在处理更新。');
+    updating = true;
+    try {
+      release = await checkRelease(net.fetch, app.getVersion());
+      downloaded = false;
+      return release && { version: release.version, size: release.size };
+    } finally { updating = false; }
+  });
+  ipcMain.handle('updates:download', async () => {
+    if (!canUpdate || !release?.sha256 || updating || installing) throw new Error('当前无法下载更新。');
+    updating = true;
+    downloaded = false;
+    try {
+      await downloadRelease(net.fetch, release, updateFile, percent => sendToRenderer('updates:progress', percent));
+      downloaded = true;
+    } finally { updating = false; }
+  });
+  ipcMain.handle('updates:auto', (_event, enabled) => { updateOnExit = canUpdate && enabled === true; });
+  ipcMain.handle('updates:cancelExit', () => { awaitingSave = false; });
+  ipcMain.handle('updates:install', async (_event, restart) => {
+    awaitingSave = false;
+    if (!canUpdate || !downloaded || updating || installing || windowClosing) throw new Error('更新尚未就绪。');
+    if (deviceInUse()) throw new Error('请先结束作业并断开设备。');
+    installing = true;
+    try {
+      await prepareInstall({ release, file: updateFile, executable: process.execPath, restart: restart === true });
+    } catch (err) {
+      installing = false;
+      throw err;
+    }
+    mainWindow.destroy();
+  });
+  ipcMain.handle('updates:releases', () => shell.openExternal(releases + '/latest'));
   ipcMain.handle('app:boot', async () => {
+    awaitingSave = false;
+    const updateFailed = fs.existsSync(updateFile + '.error');
+    if (updateFailed) fs.promises.unlink(updateFile + '.error').catch(() => {});
     let serialAvailable = true;
     let serialError = null;
     try { loadSerialPort(); } catch (err) { serialAvailable = false; serialError = err.message; }
     return {
       appName: APP_NAME,
       version: app.getVersion(),
+      canUpdate,
+      updateFailed,
       electron: process.versions.electron,
       chrome: process.versions.chrome,
       platform: process.platform,
@@ -298,6 +359,7 @@ function registerIpc() {
 
   ipcMain.handle('machine:state', () => (controller ? controller.snapshot() : null));
   ipcMain.handle('machine:connect', async (_event, payload) => {
+    if (installing) throw new Error('正在安装更新。');
     return controller.connect(payload || {});
   });
   ipcMain.handle('machine:disconnect', async () => {

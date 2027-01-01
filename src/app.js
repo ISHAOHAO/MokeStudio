@@ -6,6 +6,7 @@ import {
 } from './core/layout.mjs';
 import { BUILTIN_TEMPLATE_DEFS } from './core/templates.mjs';
 import { normalizeNaturalWriting, randomNaturalSeed } from './core/natural-writing.mjs';
+import { initUpdates } from './updates.mjs';
 import {
   buildJobPacket, gcodeText, penCommands, zeroCommand, jogCommand,
   sequenceStrokes, formatFloat, normalizeWritingRotation, orientWritingPage
@@ -1310,6 +1311,9 @@ function updateMotionSummary() {
   else penExtra = `落笔 PWM ${motion.laserPower}`;
   const summary = `${PEN_TYPE_LABELS[motion.penType]} · 进给 ${formatInput(motion.feedRate, 0)} mm/min · ${penExtra} · 零点${motion.autoSetZero ? '自动' : '手动'} · 书写 ${motion.writingRotation}°`;
   setText('motionSummary', summary);
+  for (const button of document.querySelectorAll('#rotationSeg .seg-btn')) {
+    button.setAttribute('aria-pressed', Number(button.dataset.rotation) === motion.writingRotation);
+  }
 }
 
 function updateManualUi() {
@@ -1633,7 +1637,7 @@ function updateEditingAvailability() {
     const node = $(id);
     if (node) node.disabled = locked;
   }
-  for (const button of document.querySelectorAll('#lineModeSeg .seg-btn, #alignSeg .seg-btn')) {
+  for (const button of document.querySelectorAll('#lineModeSeg .seg-btn, #alignSeg .seg-btn, #rotationSeg .seg-btn')) {
     button.disabled = locked;
   }
   const natural = state.project.handwriting;
@@ -3455,6 +3459,17 @@ function bindStaticEvents() {
 
   $('showGuides').addEventListener('change', scheduleRender);
   $('showTravel').addEventListener('change', scheduleRender);
+  $('rotationSeg').addEventListener('click', (event) => {
+    if (!state.ready || !state.project || isJobActive()) return;
+    const button = event.target.closest('[data-rotation]');
+    if (!button) return;
+    const rotation = normalizeWritingRotation(button.dataset.rotation);
+    if (rotation === state.project.motion.writingRotation) return;
+    state.project.motion.writingRotation = rotation;
+    updateMotionSummary();
+    scheduleRender();
+    scheduleSave();
+  });
 
   $('btnPrevPage').addEventListener('click', () => goToPage(state.pageIndex - 1));
   $('btnNextPage').addEventListener('click', () => goToPage(state.pageIndex + 1));
@@ -3695,6 +3710,14 @@ async function init() {
     await saveSessionNow();
     updateEditingAvailability();
     $('bootOverlay').classList.add('hidden');
+    initUpdates(boot, api.updates, async () => {
+      if (isJobActive() || state.machineBusy || state.machine.connected || state.machine.connecting) {
+        throw new Error('请先结束作业并断开设备，再安装更新。');
+      }
+      clearTimeout(state.saveTimer);
+      await saveSessionNow();
+      if (state.saveState !== 'saved') throw new Error('会话保存失败，已取消安装。请先保存项目。');
+    });
     if (!state.fonts.length) {
       showToast('没有找到 .gfont 字体，请点击“版式 → 管理字体”导入', 'info', 6000);
     }
