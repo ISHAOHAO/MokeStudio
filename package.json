@@ -1,7 +1,7 @@
 {
   "name": "moke-studio",
   "productName": "墨刻 Studio",
-  "version": "1.4.12",
+  "version": "1.4.13",
   "private": true,
   "description": "奎享雕刻现代复刻版 — GRBL 书写机控制与排版软件",
   "main": "main.js",

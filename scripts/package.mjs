@@ -41,6 +41,15 @@ const options = {
   }
 };
 
+// Public releases include only the expected application roots; exclude all
+// local font binaries, regardless of their presence in the development copy.
+if (process.env.MOKE_PUBLIC_BUILD === '1') {
+  options.ignore.push(
+    /^\/(?!src(?:\/|$)|assets(?:\/|$)|docs(?:\/|$)|fonts(?:\/|$)|node_modules(?:\/|$)|main\.js$|preload\.js$|README\.md$|LICENSE$|package\.json$)[^/]+/,
+    /^\/fonts\/(?!README\.md$).+/i,
+    /\.gfont$/i
+  );
+}
 // Allows reproducible offline packaging when an Electron ZIP is already on hand.
 if (process.env.ELECTRON_ZIP_DIR) options.electronZipDir = process.env.ELECTRON_ZIP_DIR;
 
